@@ -8,8 +8,9 @@ object UsageEstimator {
     private const val DAY = 24L * 60 * 60 * 1000
 
     fun averageKmPerDay(points: List<OdometerPoint>, nowMillis: Long): Double? {
-        val recent = points.filter { nowMillis - it.date <= RECENT_DAYS * DAY }
-        return estimate(recent) ?: estimate(points)
+        val recorded = points.filter { it.date <= nowMillis }
+        val recent = recorded.filter { nowMillis - it.date <= RECENT_DAYS * DAY }
+        return estimate(recent) ?: estimate(recorded)
     }
 
     private fun estimate(points: List<OdometerPoint>): Double? {

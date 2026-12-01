@@ -44,4 +44,22 @@ class UsageEstimatorTest {
     fun `odometer tidak bertambah tidak ada perkiraan`() {
         assertNull(UsageEstimator.averageKmPerDay(listOf(pt(0, 5_000), pt(20, 5_000)), 20 * day))
     }
+
+    @Test
+    fun `catatan masa depan tidak ikut dalam rata-rata terbaru`() {
+        val points = listOf(pt(0, 10_000), pt(10, 10_400), pt(15, 13_960))
+        assertEquals(40.0, UsageEstimator.averageKmPerDay(points, 10 * day)!!, 0.001)
+    }
+
+    @Test
+    fun `catatan masa depan tidak dipakai saat kembali ke seluruh riwayat`() {
+        val points = listOf(pt(0, 10_000), pt(10, 10_400), pt(115, 13_960))
+        assertEquals(40.0, UsageEstimator.averageKmPerDay(points, 110 * day)!!, 0.001)
+    }
+
+    @Test
+    fun `satu catatan hingga hari ini belum cukup untuk perkiraan`() {
+        val points = listOf(pt(0, 10_000), pt(15, 13_960))
+        assertNull(UsageEstimator.averageKmPerDay(points, 10 * day))
+    }
 }
